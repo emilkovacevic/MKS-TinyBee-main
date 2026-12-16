@@ -1,3 +1,4 @@
 {
-    "C_Cpp.errorSquiggles": "disabled"
+    "C_Cpp.errorSquiggles": "disabled",
+    "cmake.sourceDirectory": "C:/Anet A8/MKS-TinyBee-main/firmware/mks tinybee marlin/buildroot/share/cmake"
 }
