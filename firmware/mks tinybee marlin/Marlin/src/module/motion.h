@@ -236,7 +236,9 @@ void report_current_position_projected();
 
 #if ENABLED(AUTO_REPORT_POSITION)
   #include "../libs/autoreport.h"
-  struct PositionReport { static void report() { report_current_position_projected(); } };
+  void report_live_position();
+  // A8 TinyBee: after M154 P<ms> the report is the live position (report_live_position)
+  struct PositionReport { static bool live; static void report() { if (live) report_live_position(); else report_current_position_projected(); } };
   extern AutoReporter<PositionReport> position_auto_reporter;
 #endif
 

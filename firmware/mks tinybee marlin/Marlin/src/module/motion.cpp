@@ -71,6 +71,13 @@
   #include "../feature/babystep.h"
 #endif
 
+#if ENABLED(AUTO_REPORT_POSITION)
+  #include "../sd/cardreader.h"
+  #if ENABLED(POWER_LOSS_RECOVERY)
+    #include "../feature/powerloss.h"
+  #endif
+#endif
+
 #define DEBUG_OUT ENABLED(DEBUG_LEVELING_FEATURE)
 #include "../core/debug_out.h"
 
@@ -248,6 +255,33 @@ void report_current_position_projected() {
 #if ENABLED(AUTO_REPORT_POSITION)
   //struct PositionReport { void report() { report_current_position_projected(); } };
   AutoReporter<PositionReport> position_auto_reporter;
+  bool PositionReport::live; // = false
+
+  /**
+   * A8 TinyBee: the live position, for a web page that draws the print as it goes (M154 P<ms>).
+   * Where the nozzle is now, from the stepper counts like M114 R (M114 and M154 S report where the
+   * queued moves end), and while printing from the card " SD:<n>": the file position of the G-code
+   * line the steppers are carrying out, which power-loss recovery keeps for each planner block.
+   * (M27 tells how far the card has been read, which is the whole command queue and planner ahead.)
+   */
+  void report_live_position() {
+    const xyz_pos_t was = cartes;                 // cartes is shared scratch: leave it as it was
+    get_cartesian_from_steppers();
+    xyze_pos_t npos = LOGICAL_AXIS_ARRAY(
+      planner.get_axis_position_mm(E_AXIS),
+      cartes.x, cartes.y, cartes.z,
+      planner.get_axis_position_mm(I_AXIS),
+      planner.get_axis_position_mm(J_AXIS),
+      planner.get_axis_position_mm(K_AXIS)
+    );
+    cartes = was;
+    TERN_(HAS_POSITION_MODIFIERS, planner.unapply_modifiers(npos, true));
+    report_logical_position(npos);
+    #if BOTH(SDSUPPORT, POWER_LOSS_RECOVERY)
+      if (IS_SD_PRINTING()) { const uint32_t sdpos = recovery.info.sdpos; SERIAL_ECHOPGM(" SD:", sdpos); }
+    #endif
+    SERIAL_EOL();
+  }
 #endif
 
 #if EITHER(FULL_REPORT_TO_HOST_FEATURE, REALTIME_REPORTING_COMMANDS)

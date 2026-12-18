@@ -32,8 +32,16 @@
  */
 void GcodeSuite::M154() {
 
-  if (parser.seenval('S'))
+  // A8 TinyBee: M154 P<ms> reports the live position (report_live_position) every P ms, at least 100; P0 stops it
+  if (parser.seenval('P')) {
+    const uint16_t ms = parser.value_ushort();
+    PositionReport::live = ms > 0;
+    position_auto_reporter.set_interval_ms(ms && ms < 100 ? 100 : ms);
+  }
+  else if (parser.seenval('S')) {
+    PositionReport::live = false;
     position_auto_reporter.set_interval(parser.value_byte());
+  }
 
 }
 

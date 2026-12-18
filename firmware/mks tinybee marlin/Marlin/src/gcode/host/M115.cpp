@@ -88,6 +88,9 @@ void GcodeSuite::M115() {
     // AUTOREPORT_POS (M154)
     cap_line(PSTR("AUTOREPORT_POS"), ENABLED(AUTO_REPORT_POSITION));
 
+    // LIVE_POSITION (M154 P<ms>, A8 TinyBee): the nozzle's real position and the file position of the line being printed
+    cap_line(PSTR("LIVE_POSITION"), ENABLED(AUTO_REPORT_POSITION));
+
     // AUTOREPORT_TEMP (M155)
     cap_line(PSTR("AUTOREPORT_TEMP"), ENABLED(AUTO_REPORT_TEMPERATURES));
 

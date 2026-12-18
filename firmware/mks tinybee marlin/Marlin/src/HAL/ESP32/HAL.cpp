@@ -48,6 +48,7 @@
 
 #if ENABLED(ESP3D_WIFISUPPORT)
   DefaultSerial1 MSerial0(false, Serial2Socket);
+  void wifi_keeper_start(); // wifi_keeper.cpp: rejoin the house WiFi after it drops
 #endif
 
 // ------------------------
@@ -102,6 +103,7 @@ void HAL_init_board() {
 
   #if ENABLED(ESP3D_WIFISUPPORT)
     esp3dlib.init();
+    wifi_keeper_start();
   #elif ENABLED(WIFISUPPORT)
     wifi_init();
     TERN_(OTASUPPORT, OTA_init());

@@ -138,7 +138,10 @@ void PrintJobRecovery::load() {
  */
 void PrintJobRecovery::prepare() {
   card.getAbsFilenameInCWD(info.sd_filename);  // SD filename
-  cmd_sdpos = 0;
+  // A8 TinyBee: M24 also resumes a paused print, which reads on from where it stopped, so the next command
+  // starts there, not at 0. A new print has carried out no line yet (M154 P reports info.sdpos).
+  cmd_sdpos = card.getIndex();
+  if (!cmd_sdpos) info.sdpos = 0;
 }
 
 /**
